@@ -53,7 +53,7 @@ main{padding:14px}}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
-const K='fs_clinic_v1';let D=null;
+const K='fs_clinic_v1';let D=null;var WR='';function NP(){return WR=='secretary'}
 try{D=JSON.parse(localStorage.getItem(K))}catch(e){}
 D=D||{p:[],b:[],y:[],n:1000};
 const save=()=>{if(SH)return qpush();try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}};
@@ -301,7 +301,7 @@ const unsnap=(b,note)=>{if(b.cm){log(b,'reversal',-b.cm.v,note);b.cm=null}};
 function mig(){let ch=0;D.b.forEach(b=>{if(done(b)&&!b.cm){const rt=hrate(b);if(rt!=null){b.cm={v:Math.round(rt*b.m/60),rate:rt,m:b.m,at:td(),legacy:1};ch=1}}});if(ch)save()}
 const svTy=n=>{const x=D.s.find(q=>q.name==n);return x&&x.ty?x.ty:(String(n).includes('كبار')?'p':'h')};
 const accTabs=()=>`<div class="c"><button class="btn s" style="${V=='set'?'background:var(--pr);color:#fff':''}" onclick="go('set')">الفريق والإعدادات</button> <button class="btn s" style="${V=='rep'?'background:var(--pr);color:#fff':''}" onclick="go('rep')">التقارير</button> <button class="btn s" style="${V=='stf'?'background:var(--pr);color:#fff':''}" onclick="go('stf')">الصلاحيات</button></div>`;
-const dd=b=>{if(!done(b)||!ADM)return '';const t=D.t.find(x=>x.name==b.th);return t?`<div class="mu">مستحق الدكتور: ${money(comm(b,t).v)}</div>`:''};
+const dd=b=>{if(!done(b)||!ADM||NP())return '';const t=D.t.find(x=>x.name==b.th);return t?`<div class="mu">مستحق الدكتور: ${money(comm(b,t).v)}</div>`:''};
 let RF={from:'',to:'',th:'',pid:'',m:''};
 const rng=k=>{const n=new Date(),x=lc(n);if(k=='d')return[x,x];const s=new Date(n);s.setDate(n.getDate()-((n.getDay()+1)%7));return[lc(s),x]};
 function rsec(){const f=RF.from||td().slice(0,7)+'-01',to=RF.to||td().slice(0,7)+'-31';
@@ -344,8 +344,8 @@ if(pay>0){const K=b.kid&&D.k.find(x=>x.id==b.kid),R=K?K.price-kpaid(K):bal(b.pid
 save();msg(ex?'تم تسجيل حضور الحجز':'تم تسجيل الحالة في الشيت');draw()}
 async function shExp(){const dl={save:({filename,data})=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));l.download=filename;l.click()}};if(!dl)return msg('التصدير غير متاح هنا');
 const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',rows=D.b.filter(b=>b.d==SHD).sort((a,b)=>a.t.localeCompare(b.t));
-const h=['الاسم','النوع','رقم الجلسة','المدفوع','المتبقي','الدكتور','متبقي من الباقة','وقت الحضور','الساعات','الحالة'];if(ADM)h.splice(9,0,'مستحق الدكتور');
-const L=[h.map(q).join(',')];rows.forEach(b=>{const p=D.p.find(x=>x.id==b.pid),t=D.t.find(x=>x.name==b.th),m=mny(b),K=b.kid&&D.k.find(x=>x.id==b.kid),r=[p?p.name:'',b.sv,sn(b),m.p,m.r,b.th,K?(K.n>0?kinfo(K).r:'مفتوح'):'',b.at||'',+(b.m/60).toFixed(2)];if(ADM)r.push(done(b)&&t?comm(b,t).v:0);r.push(ST[b.s]);L.push(r.map(q).join(','))});
+const h=['الاسم','النوع','رقم الجلسة','المدفوع','المتبقي','الدكتور','متبقي من الباقة','وقت الحضور','الساعات','الحالة'];if(ADM&&!NP())h.splice(9,0,'مستحق الدكتور');
+const L=[h.map(q).join(',')];rows.forEach(b=>{const p=D.p.find(x=>x.id==b.pid),t=D.t.find(x=>x.name==b.th),m=mny(b),K=b.kid&&D.k.find(x=>x.id==b.kid),r=[p?p.name:'',b.sv,sn(b),m.p,m.r,b.th,K?(K.n>0?kinfo(K).r:'مفتوح'):'',b.at||'',+(b.m/60).toFixed(2)];if(ADM&&!NP())r.push(done(b)&&t?comm(b,t).v:0);r.push(ST[b.s]);L.push(r.map(q).join(','))});
 try{await dl.save({filename:'sheet-'+SHD+'.csv',data:'\uFEFF'+L.join('\n')})}catch(e){if(!e||e.code!='declined')msg('تعذر التصدير')}}
 function sheet(){const d=SHD,all=D.b.filter(b=>b.d==d).sort((a,b)=>a.t.localeCompare(b.t)),rows=all.filter(b=>!SHT||b.sv==SHT),dn=rows.filter(b=>done(b));
 const byD={};dn.forEach(b=>{const t=D.t.find(x=>x.name==b.th),o=byD[b.th]=byD[b.th]||{n:0,h:0,v:0};o.n++;o.h+=b.m/60;o.v+=t?comm(b,t).v:0});
@@ -353,7 +353,7 @@ const byS={};rows.forEach(b=>{const o=byS[b.sv]=byS[b.sv]||{n:0,d:0};o.n++;if(do
 const tabs=[['',-1],...D.s.map((s,i)=>[s.name,i])].map(([n,i])=>`<button class="btn s" style="${SHT==n?'background:var(--pr);color:#fff':''}" onclick="shT(${i})">${esc(n)||'الكل'}</button>`).join(' ');
 const sv0=SHT||(D.s[0]&&D.s[0].name)||'';
 const tr=rows.map(b=>{const p=D.p.find(x=>x.id==b.pid),t=D.t.find(x=>x.name==b.th),m=mny(b),K=b.kid&&D.k.find(x=>x.id==b.kid),i=K?kinfo(K):null,x=b.s=='cancelled'||b.s=='no_show';
-const due=done(b)&&t?`${ADM?`<b class="ok">${money(comm(b,t).v)}</b>`:''}<div class="mu">يُحتسب لـ ${esc(b.th)} · ${payTxt(t,b.sv)}</div>`:`<span class="mu">${x?'لا يُحتسب':'عند الاكتمال'}</span>`;
+const due=done(b)&&t?`${ADM&&!NP()?`<b class="ok">${money(comm(b,t).v)}</b>`:''}<div class="mu">يُحتسب لـ ${esc(b.th)}${NP()?'':' · '+payTxt(t,b.sv)}</div>`:`<span class="mu">${x?'لا يُحتسب':'عند الاكتمال'}</span>`;
 return `<tr class="${x?'x':''}"><td><a href="#" style="color:var(--pr)" onclick="go('prof',${b.pid});return false">${esc(p?p.name:'—')}</a><div class="mu">${p?age(p.bd):''}</div></td><td><span class="tag">${esc(b.sv)}</span></td><td>${sn(b)}</td><td>${money(m.p)}${m.pk?'<div class="mu">(من الباقة)</div>':''}<div style="display:flex;gap:4px;margin-top:4px"><input id="py${b.id}" type="number" min="1" style="width:76px"><button class="btn s" onclick="payRow(${b.id})">دفع</button></div></td><td class="${m.r>0?'bad':'ok'}">${money(m.r)}</td><td class="ok">${cred(b.pid)?money(cred(b.pid)):'—'}</td><td><a href="#" style="color:var(--pr)" onclick="shDr(${t?t.id:0});return false">${esc(b.th)}</a></td><td>${K?(K.n>0?i.r+' من '+K.n:'مفتوح'):'—'}</td><td><input type="time" value="${b.at||''}" onchange="shAt(${b.id},this.value)" style="width:112px"><div class="mu">موعد ${b.t}</div></td><td>${b.m} د · ${+(b.m/60).toFixed(2)} س</td><td>${due}</td><td><select onchange="shS(${b.id},this.value)">${Object.keys(ST).map(k=>`<option value="${k}" ${k==b.s?'selected':''}>${ST[k]}</option>`).join('')}</select><div style="margin-top:4px">${dbtn('sd'+b.id,'delRow('+b.id+')','حذف الحالة ودفعاتها')}</div></td></tr>`}).join('');
 return `<h2>شيت التسجيل اليومي</h2>
 <div class="c"><div class="row"><button class="btn s" onclick="SHD=dayAdd(SHD,-1);draw()">اليوم السابق</button><input type="date" value="${d}" onchange="SHD=this.value||td();draw()" style="width:auto"><button class="btn s" onclick="SHD=dayAdd(SHD,1);draw()">اليوم التالي</button></div><div style="margin-top:8px"><button class="btn s" onclick="shExp()">تصدير الشيت (CSV)</button></div></div>
@@ -361,7 +361,7 @@ return `<h2>شيت التسجيل اليومي</h2>
 ${D.s.some(x=>x.name.includes('كبار'))?'':'<p class="bad">مفيش نوع للكبار — أضف "علاج طبيعي كبار" من "نوع جديد" تحت.</p>'}<details><summary>نوع جلسة جديد (مثلًا علاج طبيعي كبار)</summary><div class="f"><div><label>اسم النوع</label><input id="nsn"></div><div><label>سعر الجلسة</label><input id="nsp" type="number" min="0"></div><div><label>طريقة حساب الدكتور</label><select id="nst"><option value="">تلقائي</option><option value="h">أجر ساعة</option><option value="p">نسبة من المدفوع</option></select></div></div><button class="btn s" onclick="shNewSv()">إضافة القسم</button></details></div>
 <div class="c sc"><table class="sh"><thead><tr><th>الاسم</th><th>النوع</th><th>رقم الجلسة</th><th>المدفوع</th><th>المتبقي</th><th>رصيد ليه</th><th>الدكتور</th><th>متبقي من الباقة</th><th>وقت الحضور</th><th>الساعات</th><th>مستحق الدكتور</th><th>الحالة</th></tr></thead><tbody>${tr||'<tr><td colspan="12" class="mu">لا توجد حالات مسجلة في هذا اليوم.</td></tr>'}</tbody></table></div>
 <div class="g"><div class="c k"><span>عدد الحالات</span><b>${rows.length}</b></div><div class="c k"><span>المكتملة</span><b>${dn.length}</b></div><div class="c k"><span>المحصّل اليوم</span><b class="ok">${money(col)}</b></div></div>
-<h3>ساعات ومستحقات الدكاترة اليوم</h3><div class="c">${Object.keys(byD).map(n=>`<div class="row"><b>${esc(n)}</b><span>${byD[n].n} جلسة · ${+byD[n].h.toFixed(2)} ساعة · ${ADM?`<b class="ok">${money(byD[n].v)}</b>`:''}</span></div>`).join('')||'<p class="mu">لا جلسات مكتملة بعد.</p>'}</div>
+<h3>ساعات ومستحقات الدكاترة اليوم</h3><div class="c">${Object.keys(byD).map(n=>`<div class="row"><b>${esc(n)}</b><span>${byD[n].n} جلسة · ${+byD[n].h.toFixed(2)} ساعة · ${ADM&&!NP()?`<b class="ok">${money(byD[n].v)}</b>`:''}</span></div>`).join('')||'<p class="mu">لا جلسات مكتملة بعد.</p>'}</div>
 <h3>حسب نوع الجلسة</h3><div class="c">${Object.keys(byS).map(n=>`<div class="row"><b>${esc(n)}</b><span>${byS[n].n} حالة · ${byS[n].d} مكتملة</span></div>`).join('')||'<p class="mu">لا بيانات.</p>'}</div>`}
 let FD=td();
 function delRow(id){const b=D.b.find(x=>x.id==id);if(!b)return;unsnap(b,'حذف حالة من الشيت');D.b=D.b.filter(x=>x.id!=id);D.y=D.y.filter(y=>y.bid!=id);save()}
@@ -460,9 +460,26 @@ firebase.initializeApp(FB);const au=firebase.auth(),db=firebase.firestore();db.s
 $('#lb').onclick=()=>au.signInWithEmailAndPassword($('#le').value.trim(),$('#lp').value).catch(()=>$('#lm').textContent='الإيميل أو كلمة السر غير صحيحة');
 $('#bo').onclick=()=>au.signOut().then(()=>location.reload());
 $('#bs').onclick=()=>$('#bp').innerHTML=RDY?`<div class="c">${sum(D)}</div>`:'<div class="c">البيانات لسه بتتحمل</div>';
+const NM={p:'مرضى',b:'حجوزات',y:'دفعات',k:'باقات',rl:'قواعد أجر',dp:'قبض دكاترة',ex:'مصروفات',lg:'سجلات',t:'دكاترة',s:'خدمات'};
+const bx=document.createElement('button');bx.className='btn s';bx.id='bx';bx.textContent='استرجاع الناقص';bar.insertBefore(bx,$('#bs'));
+bx.onclick=()=>{if(!RDY)return msg('انتظر تحميل البيانات');$('#bp').innerHTML='<div class="c"><label>الصق النسخة الاحتياطية من النظام القديم</label><textarea id="xt" rows="5"></textarea><button class="btn" id="xg">مراجعة</button><div id="xr"></div></div>';
+$('#xg').onclick=()=>{let x;try{x=JSON.parse($('#xt').value);if(!x.p||!x.b||!x.y)throw 0}catch(e){return msg('النص غير كامل أو غير صالح')}
+const miss={};for(const c in NM){const have=new Set((D[c]||[]).map(i=>String(i.id)));const m=(x[c]||[]).filter(i=>i.id!=null&&!have.has(String(i.id)));if(m.length)miss[c]=m}
+const keys=Object.keys(miss);$('#xr').innerHTML=keys.length?`<p>الناقص: ${keys.map(c=>NM[c]+' '+miss[c].length).join(' · ')}</p><button class="btn" id="xu">رجّع الناقص</button>`:'<p>مفيش حاجة ناقصة.</p>';
+if(keys.length)$('#xu').onclick=()=>{keys.forEach(c=>D[c].push(...clone(miss[c])));save();$('#bp').innerHTML='';msg('جاري الاسترجاع...');draw()}}};
 $('#bi').onclick=()=>{if(!RDY)return msg('انتظر تحميل البيانات');if(D.p.length||D.b.length||D.y.length)return msg('القاعدة فيها بيانات بالفعل، الاستيراد متوقف لحمايتها');$('#bp').innerHTML='<div class="c"><label>الصق النسخة الاحتياطية</label><textarea id="bt" rows="5"></textarea><button class="btn" id="bg">مراجعة</button><div id="br"></div></div>';
 $('#bg').onclick=()=>{let x;try{x=JSON.parse($('#bt').value);if(!x.p||!x.b||!x.y)throw 0}catch(e){return msg('النص غير كامل أو غير صالح')}$('#br').innerHTML=`<p>${sum(x)}</p><button class="btn" id="bu">رفع</button>`;$('#bu').onclick=()=>{LEG=x;migr();$('#bp').innerHTML=''}}};
-au.onAuthStateChanged(u=>{if(!u||started)return;started=true;gate.remove();bar.style.display='flex';DBH=db;UID=u.uid;UN=u.email.split('@')[0];ADM=true;USR=null;LEG={p:[],b:[],t:[]};D={p:[],b:[],y:[],k:[],rl:[],dp:[],ex:[],lg:[],t:[],s:[],st:[],buf:0,n:1000,rn:0};SH=true;draw();
+const OWNER='shenodamonir619@gmail.com';
+const guard=()=>{if(WR=='secretary'&&['set','rep','stf'].includes(V))V='sh';if(V=='stf')V='set'};
+const hide=()=>{document.querySelectorAll('button[onclick="go(\'stf\')"]').forEach(e=>e.style.display='none');if(!NP())return;const n=$('#nacc');if(n)n.style.display='none';
+const t=document.querySelector('table.sh');if(t){const i=[...t.querySelectorAll('th')].findIndex(h=>h.textContent=='مستحق الدكتور');if(i>-1)t.querySelectorAll('tr').forEach(r=>{if(r.children[i])r.children[i].style.display='none'})}};
+new MutationObserver(()=>{if(!WR)return;const b=V;guard();if(b!=V)draw();else hide()}).observe(document.body,{childList:true,subtree:true});
+const users=()=>db.collection('roles').get().then(q=>{$('#bp').innerHTML='<div class="c"><label>إيميل الموظف</label><input id="ue" type="email" dir="ltr"><label>الدور</label><select id="ur"><option value="doctor">دكتور (كل الصلاحيات)</option><option value="secretary">سكرتارية (بدون تفاصيل الدكاترة والقبض)</option></select><button class="btn" id="ua">حفظ</button><div id="ul"></div></div>';
+q.docs.forEach(d=>{const r=document.createElement('div');r.textContent=d.id+' · '+(d.data().r=='doctor'?'دكتور ':'سكرتارية ');const x=document.createElement('button');x.className='btn s';x.textContent='إلغاء';x.onclick=()=>db.collection('roles').doc(d.id).delete().then(users);r.appendChild(x);$('#ul').appendChild(r)});
+$('#ua').onclick=()=>{const e=$('#ue').value.trim().toLowerCase();if(!e.includes('@'))return msg('اكتب إيميل صحيح');db.collection('roles').doc(e).set({r:$('#ur').value}).then(users)}}).catch(()=>msg('تعذر فتح المستخدمين، راجع قواعد Firestore'));
+au.onAuthStateChanged(async u=>{if(!u||started)return;const em=u.email.toLowerCase();let role='owner';
+if(em!=OWNER){try{const d=await db.collection('roles').doc(em).get();role=d.exists?d.data().r:''}catch(e){role=''}if(!role){$('#lm').textContent='الحساب ده ملوش صلاحية';au.signOut();return}}
+started=true;WR=role;gate.remove();bar.style.display='flex';if(role=='secretary'){$('#bi').style.display='none';bx.style.display='none'}else{const m=document.createElement('button');m.className='btn s';m.textContent='المستخدمين';m.onclick=users;bar.insertBefore(m,$('#bo'))}DBH=db;UID=u.uid;UN=u.email.split('@')[0];ADM=true;USR=null;LEG={p:[],b:[],t:[]};D={p:[],b:[],y:[],k:[],rl:[],dp:[],ex:[],lg:[],t:[],s:[],st:[],buf:0,n:1000,rn:0};SH=true;draw();
 for(const c in CL)db.collection(CL[c]).onSnapshot(q=>onSnap(c,q),()=>{MSGB='تعذر تحميل البيانات: تأكد من قواعد Firestore';draw()})})}
 mig();draw();
 </script>
