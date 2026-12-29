@@ -66,16 +66,20 @@ table.sh th{background:var(--pl);color:var(--tx);font-weight:700;padding:10px;wh
 table.sh tbody tr:nth-child(even){background:color-mix(in srgb,var(--pl) 40%,transparent)}
 .bars i{border-radius:10px 10px 0 0}
 </style>
-
+<style>
+@media(max-width:720px){body{padding-bottom:96px}nav button{font-size:11.5px;line-height:1.15;padding:7px 1px}nav button::before{font-size:19px!important;line-height:1.1}}
+@media(max-width:430px){nav button{font-size:0!important;padding:6px 1px}nav button::after{content:attr(data-s);display:block;font-size:11px;line-height:1.25}}
+@media(max-width:400px){nav button::after{font-size:10.5px}}
+</style>
 </head>
 <body>
 <nav id="nv"><h1>مركز الخطوة الأولى<br>للعلاج الطبيعي للأطفال</h1>
-<button data-v="dash" onclick="go('dash')">الرئيسية</button>
-<button data-v="pats" onclick="go('pats')">المرضى</button>
-<button data-v="books" onclick="go('books')">الحجوزات</button>
-<button data-v="sh" onclick="go('sh')">شيت اليوم</button>
-<button data-v="fin" onclick="go('fin')">الدخل والمصاريف</button>
-<button data-v="acc" id="nacc" onclick="go('set')">الحسابات</button></nav>
+<button data-v="dash" data-s="الرئيسية" onclick="go('dash')">الرئيسية</button>
+<button data-v="pats" data-s="المرضى" onclick="go('pats')">المرضى</button>
+<button data-v="books" data-s="الحجوزات" onclick="go('books')">الحجوزات</button>
+<button data-v="sh" data-s="الشيت" onclick="go('sh')">شيت اليوم</button>
+<button data-v="fin" data-s="الفلوس" onclick="go('fin')">الدخل والمصاريف</button>
+<button data-v="acc" data-s="الحسابات" id="nacc" onclick="go('set')">الحسابات</button></nav>
 <main id="m"></main><div id="t"></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -124,7 +128,7 @@ return l.length?l.map(p=>{const r=bal(p.id).rem;return `<div class="row"><div><b
 const dbtn=(k,fn,l)=>CF==k?`<button class="btn s bad" onclick="${fn};CF=null;draw()">تأكيد ${l}؟</button>`:`<button class="btn s" onclick="CF='${k}';draw()">${l}</button>`;
 function pats(){return `<h2>المرضى</h2><div class="c"><input id="q" placeholder="بحث بالاسم أو الهاتف أو الكود" value="${esc(Q)}" oninput="Q=this.value;$('#pl').innerHTML=plist()"><div id="pl">${plist()}</div></div><div class="c"><b>إضافة حالة جديدة</b>${pform({})}</div>`}
 function pform(p){const v=k=>esc(p[k]);return `<div class="f"><div><label>الاسم بالكامل</label><input id="n" value="${v('name')}"></div><div><label>تاريخ الميلاد</label><input id="bd" type="date" value="${v('bd')}"></div><div><label>النوع</label><select id="g"><option ${p.g=='أنثى'?'':'selected'}>ذكر</option><option ${p.g=='أنثى'?'selected':''}>أنثى</option></select></div><div><label>اسم ولي الأمر</label><input id="gn" value="${v('gn')}"></div><div><label>هاتف ولي الأمر</label><input id="ph" type="tel" value="${v('ph')}"></div><div><label>هاتف آخر</label><input id="ph2" type="tel" value="${v('ph2')}"></div></div><label>التشخيص الطبي</label><input id="dx" value="${v('dx')}"><label>تاريخ الولادة (مبكرة / قيصرية / مضاعفات)</label><textarea id="pre" rows="2">${v('pre')}</textarea><label>حساسية وأدوية</label><input id="al" value="${v('al')}"><label>الأهداف العلاجية</label><textarea id="gl" rows="2">${v('gl')}</textarea><label>مدة الجلسة الافتراضية للطفل</label><select id="psd">${[30,45,60,90,120].map(v=>`<option value="${v}" ${(+p.sd||60)==v?'selected':''}>${{60:'ساعة',90:'ساعة ونصف',120:'ساعتان'}[v]||v+' د'}</option>`).join('')}</select><h3>نظام الدفع والخصم</h3><div class="f"><div><label>نظام الدفع</label><select id="ppm"><option value="session" ${p.pm=='month'?'':'selected'}>بالجلسة</option>${p.pm=='month'?'<option value="month" selected>اشتراك شهري (قديم)</option>':''}</select></div>${p.pm=='month'?`<div><label>قيمة الاشتراك الشهري</label><input id="mp" type="number" min="0" value="${v('mp')}"></div>`:''}<div><label>نوع الخصم</label><select id="dt"><option value="pct" ${p.dt=='amt'?'':'selected'}>نسبة %</option><option value="amt" ${p.dt=='amt'?'selected':''}>مبلغ ثابت</option><option value="fix" ${p.dt=='fix'?'selected':''}>سعر نهائي خاص</option></select></div><div><label>قيمة الخصم</label><input id="dv" type="number" min="0" value="${v('dv')}"></div><div><label>سبب الخصم</label><input id="dn" value="${v('dn')}"></div><div><label>السعر الأساسي للطفل (فارغ = سعر الخدمة)</label><input id="bsp" type="number" min="0" value="${v('bs')}"></div><div><label>بداية الخصم</label><input id="ds" type="date" value="${v('ds')}"></div><div><label>نهاية الخصم</label><input id="de" type="date" value="${v('de')}"></div><div><label>حالة الخصم</label><select id="da"><option value="1">فعال</option><option value="0" ${p.da===0?'selected':''}>غير فعال</option></select></div></div><button class="btn" onclick="savP(${p.id||0})">${p.id?'حفظ التعديلات':'حفظ الحالة'}</button>`}
-function savP(id){const n=$('#n').value.trim(),bd=$('#bd').value,ph=nd($('#ph').value.trim());
+function savP(id){if(!once())return;const n=$('#n').value.trim(),bd=$('#bd').value,ph=nd($('#ph').value.trim());
 if(!n||!bd||!ph)return msg('الاسم وتاريخ الميلاد والهاتف مطلوبين');
 if(bd>td())return msg('تاريخ الميلاد غير صحيح');
 if($('#ppm').value=='month'&&!(+$('#mp').value>0))return msg('اكتب قيمة الاشتراك الشهري');
@@ -132,7 +136,7 @@ if($('#dt').value=='pct'&&+$('#dv').value>100)return msg('الخصم لا يزي
 if(D.p.some(x=>x.id!=id&&x.name==n&&nd(x.ph)==ph))return msg('الحالة مسجلة بنفس الاسم والهاتف');
 const o={name:n,bd,g:$('#g').value,gn:$('#gn').value.trim(),ph,ph2:nd($('#ph2').value.trim()),dx:$('#dx').value.trim(),pre:$('#pre').value.trim(),al:$('#al').value.trim(),gl:$('#gl').value.trim(),sd:+$('#psd').value||60,pm:$('#ppm').value,mp:$('#mp')?+$('#mp').value||0:0,dt:$('#dt').value,dv:+$('#dv').value||0,dn:$('#dn').value.trim(),bs:+$('#bsp').value||0,ds:$('#ds').value,de:$('#de').value,da:+$('#da').value};
 const PK=['pm','mp','dt','dv','dn','bs','ds','de','da'],old=id?D.p.find(x=>x.id==id):null;if(!ADM)PK.forEach(k=>delete o[k]);else if(old&&PK.some(k=>(old[k]??'')!==(o[k]??'')))o.ph_log=[...(old.ph_log||[]),{at:td(),by:UN,old:Object.fromEntries(PK.map(k=>[k,old[k]??''])),new:Object.fromEntries(PK.map(k=>[k,o[k]??'']))}];
-if(id){Object.assign(D.p.find(x=>x.id==id),o);EP=0;msg('تم حفظ التعديلات')}else{D.p.push({id:Date.now(),reg:td(),on:1,...o});Q='';msg('تم حفظ الحالة')}
+if(id){Object.assign(D.p.find(x=>x.id==id),o);EP=0;msg('تم حفظ التعديلات')}else{D.p.push({id:newId(),reg:td(),on:1,...o});Q='';msg('تم حفظ الحالة')}
 save();draw()}
 function delP(id){D.p=D.p.filter(x=>x.id!=id);D.b=D.b.filter(b=>b.pid!=id);D.y=D.y.filter(y=>y.pid!=id);D.k=D.k.filter(k=>k.pid!=id);save();V='pats';PID=null}
 function p_on(id){const p=D.p.find(x=>x.id==id);p.on=p.on===0?1:0;save();draw()}
@@ -145,17 +149,17 @@ return `<button class="btn s" onclick="go('pats')">رجوع</button><h2 style="m
 <div class="c">${EP?pform(p)+'<button class="btn s" style="margin-top:12px" onclick="EP=0;draw()">إلغاء</button>':`<div class="mu">${age(p.bd)} · ${esc(p.g)} · ${esc(p.gn)} ${esc(p.ph)}${p.ph2?' · '+esc(p.ph2):''}</div><div>التشخيص: ${esc(p.dx)||'—'}</div><div class="mu">${p.pm=='month'?'اشتراك شهري '+money(mfee(p)):'الدفع بالجلسة'}${p.dv?' · خصم '+(p.dt=='amt'?money(p.dv):p.dv+'%')+(p.dn?' ('+esc(p.dn)+')':''):''}</div>${p.pre?`<div class="mu">الولادة: ${esc(p.pre)}</div>`:''}${p.al?`<div class="mu">حساسية/أدوية: ${esc(p.al)}</div>`:''}${p.gl?`<div class="mu">الأهداف: ${esc(p.gl)}</div>`:''}<div style="margin-top:10px"><button class="btn s" onclick="EP=1;draw()">تعديل البيانات</button> <button class="btn s" onclick="p_on(${p.id})">${p.on===0?'إعادة تفعيل':'إيقاف الحالة'}</button> ${dbtn('p'+p.id,'delP('+p.id+')','حذف الحالة')}</div>`}</div>
 <div class="g"><div class="c k"><span>إجمالي الحجوزات</span><b>${money(r.tot)}</b></div><div class="c k"><span>${p.pm=='month'?'مستحق الاشتراكات':'قيمة الجلسات المنفذة'}</span><b>${money(r.due)}</b></div><div class="c k"><span>المدفوع</span><b class="ok">${money(r.paid)}</b></div><div class="c k"><span>${r.remT<0?'رصيد مقدم':'المتبقي من الإجمالي'}</span><b class="${r.remT>0?'bad':''}">${money(Math.abs(r.remT))}</b></div><div class="c k"><span>مستحق الآن (المنفذ)</span><b class="${r.rem>0?'bad':''}">${money(Math.max(0,r.rem))}</b></div></div>
 ${money2(p)}${pkSec(p)}<h3>تسجيل دفعة</h3><div class="c"><div class="f"><div><label>لصالح</label><select id="ptg"><option value="0">حساب عام / جلسات بالجلسة</option>${D.k.filter(k=>k.pid==p.id&&k.st!='cancelled').map(k=>`<option value="${k.id}">${esc(k.name)} (متبقي ${money(Math.max(0,k.price-kpaid(k)))})</option>`).join('')}</select></div><div><label>المبلغ</label><input id="am" type="number" min="1"></div><div><label>طريقة الدفع</label><select id="pm"><option value="Cash">Cash</option><option value="InstaPay">InstaPay</option><option value="Bank Transfer">Bank Transfer</option></select></div></div><button class="btn" onclick="addY(${p.id})">تسجيل الدفعة</button>
-${yl.map(y=>`<div class="row"><span>${y.r} · ${y.d} · ${esc(y.m)}${y.kid?' · '+kname(y.kid):''}</span><span><b class="ok">${money(y.a)}</b> ${dbtn('y'+y.r,"delY('"+y.r+"')",'حذف')}</span></div>`).join('')}</div>
+${yl.map(y=>`<div class="row"><span>${y.r} · ${y.d} · ${esc(y.m)}${y.kid?' · '+kname(y.kid):''}</span><span><b class="ok">${money(y.a)}</b> ${dbtn('y'+(y.id||y.r),"delY('"+(y.id||y.r)+"')",'حذف')}</span></div>`).join('')}</div>
 <h3>سجل الجلسات العلاجية</h3>${(()=>{const dn=bl.filter(b=>done(b)),c=x=>dn.filter(b=>b.m==x).length;return `<div class="g"><div class="c k"><span>جلسات مكتملة</span><b>${dn.length}</b></div><div class="c k"><span>ساعات علاجية</span><b>${+(dn.reduce((a,b)=>a+b.m,0)/60).toFixed(2)}</b></div><div class="c k"><span>60 / 90 / 120 د</span><b>${c(60)} / ${c(90)} / ${c(120)}</b></div></div>`})()}<div class="c">${bl.length?bl.map(b=>`<div class="row"><div><span>${b.d} ${b.t}–${endT(b.t,b.m)} (${b.m} د) · ${esc(b.sv)} · ${esc(b.th)}</span>${dd(b)}${nt(b.note)}</div><span class="tag">${ST[b.s]}</span></div>`).join(''):'<span class="mu">لا توجد جلسات.</span>'}</div>`}
 const cred=id=>{const r=bal(id);return Math.max(0,r.paid-r.due)};
 let PX=null,LK=0;
-const once=()=>{if(Date.now()-LK<1500)return false;LK=Date.now();return true};
+const once=()=>{if(Date.now()-LK<900)return false;LK=Date.now();return true};
 const kleft=k=>k.n>0&&k.st!='cancelled'?Math.max(0,Math.round(kpaid(k)-kv(k)*kuse(k))):0;
 function debts(id){const r=bal(id),L=[];if(isM(id)){if(r.rem>0)L.push({v:'g',t:'اشتراك شهري',a:r.rem});return L}const al=alloc(id);D.b.filter(b=>b.pid==id&&done(b)&&!b.kid).sort((a,b)=>a.d.localeCompare(b.d)).forEach(b=>{const a=b.price-(al[b.id]||0)-woB(b.id);if(a>0)L.push({v:'b'+b.id,t:b.d+' · '+b.sv,a,bid:b.id})});D.k.filter(k=>k.pid==id).forEach(k=>{const a=(k.st=='cancelled'?k.cx||0:k.price)-kpaid(k)-woSum(w=>w.kid==k.id);if(a>0)L.push({v:'k'+k.id,t:'باقة: '+k.name,a,kid:k.id})});return L}
 function collect(id){const L=debts(id),x=L.find(q=>q.v==$('#cs').value),a=+$('#ca').value,d=$('#cd').value;if(!x)return msg('اختر المديونية');if(!(a>0))return msg('اكتب مبلغًا صحيحًا');if(!d||d>td())return msg('تاريخ التحصيل غير صحيح');if(!once())return;const o={pid:id,m:$('#cm').value,d,by:UN,note:$('#cn').value.trim(),src:'تحصيل مديونية',r:'R-'+nrn()},main=Math.min(a,x.a);D.y.push({...o,a:x.kid?main:a,bid:x.bid||0,kid:x.kid||0,id:uid()});if(x.kid&&a>main)D.y.push({...o,a:a-main,kid:0,id:uid()});PX=null;save();msg('تم تسجيل التحصيل');draw()}
 function refund(id){if(!ADM)return msg('الاسترداد للمدير فقط');const v=$('#rs').value,a=+$('#ra').value,why=$('#rw').value.trim(),K=v!='c'&&D.k.find(k=>k.id==v&&k.pid==id),max=K?kleft(K):v=='c'?cred(id):0;if(!(a>0)||a>max)return msg('المبلغ أكبر من المتاح ('+money(max)+') أو غير صحيح');if(!why)return msg('اكتب سبب الاسترداد');if(K&&$('#rk').checked!==true)return msg('أكد إلغاء الباقة أولًا');if(!once())return;const o={pid:id,d:td(),by:UN,note:why,r:'F-'+nrn()};if(K){const paid=kpaid(K),cx=Math.round(kv(K)*kuse(K)),left=Math.max(0,paid-cx);K.cx=cx;K.st='cancelled';K.cxl={at:td(),by:UN,why,used:kuse(K),of:K.n};D.b.filter(b=>b.kid==K.id&&!done(b)&&bil(b)&&!(K.ns&&b.s=='no_show')).forEach(b=>{const sp=D.s.find(q=>q.name==b.sv);b.kid=0;b.price=dpr(id,sp?sp.price:0,b.d)});if(left>0)D.y.push({...o,a:-left,kid:K.id,m:'تحويل رصيد',id:uid()},{...o,a:left,kid:0,m:'تحويل رصيد',id:uid()})}D.y.push({...o,a:-a,kid:0,m:$('#rm').value,ref:1,src:K?'باقة ملغاة: '+K.name:'رصيد دائن / مقدم',id:uid()});PX=null;save();msg('تم تسجيل الاسترداد');draw()}
-function money2(p){const id=p.id,c=cred(id),on=PX&&PX.pid==id,met=i=>`<div><label>طريقة الدفع</label><select id="${i}"><option>Cash</option><option>InstaPay</option><option>Vodafone Cash</option><option>تحويل بنكي</option></select></div>`;let h=`<div class="c"><b>الحسابات والتحصيلات</b><div class="mu">المديونية: ${money(Math.max(0,bal(id).rem))} · رصيد ليه: ${money(c)}</div><button class="btn" onclick="PX={pid:${id},t:'c'};draw()">تحصيل مديونية</button> ${ADM?`<button class="btn s" onclick="PX={pid:${id},t:'r'};draw()">استرداد</button>`:''}`;if(on&&PX.t=='c'){const L=debts(id);h+=L.length?`<div class="f"><div><label>المديونية</label><select id="cs">${L.map(x=>`<option value="${x.v}">${esc(x.t)} — ${money(x.a)}</option>`).join('')}</select></div><div><label>المبلغ</label><input id="ca" type="number" min="1"></div><div><label>التاريخ</label><input id="cd" type="date" value="${td()}"></div>${met('cm')}<div><label>ملاحظات</label><input id="cn"></div></div><button class="btn" onclick="collect(${id})">تسجيل التحصيل</button>`:'<p class="mu">لا توجد مديونيات مفتوحة.</p>'}if(on&&PX.t=='r'&&ADM){const ks=D.k.filter(k=>k.pid==id&&kleft(k)>0);h+=c>0||ks.length?`<div class="f"><div><label>المصدر</label><select id="rs">${c>0?`<option value="c">رصيد دائن / مقدم — ${money(c)}</option>`:''}${ks.map(k=>`<option value="${k.id}">إلغاء باقة ${esc(k.name)} — ${money(kleft(k))}</option>`).join('')}</select></div><div><label>المبلغ</label><input id="ra" type="number" min="1"></div><div><label>السبب</label><input id="rw"></div>${met('rm')}</div>${ks.length?'<label><input type="checkbox" id="rk" style="width:auto"> لو المصدر باقة: أؤكد إلغاءها</label><br>':''}<button class="btn" onclick="refund(${id})">تسجيل الاسترداد</button>`:'<p class="mu">لا يوجد رصيد متاح للاسترداد.</p>'}return h+'</div>'}
-function addY(id){const a=+$('#am').value;if(!(a>0))return msg('اكتبي مبلغًا صحيحًا');
+function money2(p){const id=p.id,c=cred(id),on=PX&&PX.pid==id,met=i=>`<div><label>طريقة الدفع</label><select id="${i}"><option>Cash</option><option>InstaPay</option><option>Vodafone Cash</option><option>تحويل بنكي</option></select></div>`;let h=`<div class="c"><b>الحسابات والتحصيلات</b><div class="mu">المديونية: ${money(Math.max(0,bal(id).rem))} · رصيد ليه: ${money(c)}</div><button class="btn" onclick="PX={pid:${id},t:'c'};draw()">تحصيل مديونية</button> ${ADM&&!NP()?`<button class="btn s" onclick="PX={pid:${id},t:'r'};draw()">استرداد</button>`:''}`;if(on&&PX.t=='c'){const L=debts(id);h+=L.length?`<div class="f"><div><label>المديونية</label><select id="cs">${L.map(x=>`<option value="${x.v}">${esc(x.t)} — ${money(x.a)}</option>`).join('')}</select></div><div><label>المبلغ</label><input id="ca" type="number" min="1"></div><div><label>التاريخ</label><input id="cd" type="date" value="${td()}"></div>${met('cm')}<div><label>ملاحظات</label><input id="cn"></div></div><button class="btn" onclick="collect(${id})">تسجيل التحصيل</button>`:'<p class="mu">لا توجد مديونيات مفتوحة.</p>'}if(on&&PX.t=='r'&&ADM){const ks=D.k.filter(k=>k.pid==id&&kleft(k)>0);h+=c>0||ks.length?`<div class="f"><div><label>المصدر</label><select id="rs">${c>0?`<option value="c">رصيد دائن / مقدم — ${money(c)}</option>`:''}${ks.map(k=>`<option value="${k.id}">إلغاء باقة ${esc(k.name)} — ${money(kleft(k))}</option>`).join('')}</select></div><div><label>المبلغ</label><input id="ra" type="number" min="1"></div><div><label>السبب</label><input id="rw"></div>${met('rm')}</div>${ks.length?'<label><input type="checkbox" id="rk" style="width:auto"> لو المصدر باقة: أؤكد إلغاءها</label><br>':''}<button class="btn" onclick="refund(${id})">تسجيل الاسترداد</button>`:'<p class="mu">لا يوجد رصيد متاح للاسترداد.</p>'}return h+'</div>'}
+function addY(id){if(!once())return;const a=+$('#am').value;if(!(a>0))return msg('اكتبي مبلغًا صحيحًا');
 const kk=+$('#ptg').value,KK=kk&&D.k.find(x=>x.id==kk);if(KK&&a>KK.price-kpaid(KK))return msg('المبلغ أكبر من المتبقي على الباقة');D.y.push({pid:id,a,m:$('#pm').value,d:payD(td()),by:UN,r:'R-'+nrn(),id:uid(),kid:kk||0});save();msg('تم تسجيل الدفعة');draw()}
 const dayAdd=(d,n)=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()+n);return lc(x)};
 const fsc=()=>{const e=$('#bf');if(e&&e.scrollIntoView)e.scrollIntoView({behavior:'smooth'})};
@@ -179,10 +183,10 @@ function mvB(id,x){const b=D.b.find(q=>q.id==id);if(!b)return;const c=fit(b.th,b
 if(c){const q=sug(b.th,b.d,x,b.m,b.id,b.pid);return msg(c+(q?' — أقرب وقت متاح: '+q:''))}
 b.t=endT('00:00',x);MV=null;save();msg('تم نقل الحجز إلى '+b.t);draw()}
 function dropB(e,x){e.preventDefault();mvB(+e.dataTransfer.getData('t'),x)}
-function savQP(){const n=$('#qn').value.trim(),bd=$('#qbd').value,ph=nd($('#qph').value.trim());
+function savQP(){if(!once())return;const n=$('#qn').value.trim(),bd=$('#qbd').value,ph=nd($('#qph').value.trim());
 if(!n||!bd||!ph)return msg('الاسم وتاريخ الميلاد والهاتف مطلوبين');if(bd>td())return msg('تاريخ الميلاد غير صحيح');
 if(D.p.some(x=>x.name==n&&nd(x.ph)==ph))return msg('الحالة مسجلة بالفعل');
-const id=Date.now();D.p.push({id,reg:td(),on:1,name:n,bd,g:'ذكر',ph,sd:60});SP=id;save();msg('تم تسجيل الطفل');draw();fsc()}
+const id=newId();D.p.push({id,reg:td(),on:1,name:n,bd,g:'ذكر',ph,sd:60});SP=id;save();msg('تم تسجيل الطفل');draw();fsc()}
 function books(){const t=D.t.find(x=>x.name==BT);
 const pick=`<div class="c"><label>الدكتور</label><select onchange="BT=this.value;SLOT=null;MV=null;EB=null;draw()"><option value="">— اختر الدكتور —</option>${D.t.filter(x=>x.on!==0||x.name==BT).map(x=>`<option ${x.name==BT?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`;
 if(!t)return `<h2>الحجوزات</h2>${pick}<div class="c mu" style="text-align:center">اختر الدكتور أولاً</div>`;
@@ -216,7 +220,7 @@ return `<div class="c" id="bf"><b>${o?'تعديل حجز':'إضافة حالة'}
 ${o?'':'<div><label>تكرار أسبوعي (عدد الأسابيع)</label><input id="rp" type="number" value="1" min="1" max="12"></div>'}</div>
 <button class="btn" onclick="addB()">${o?'حفظ التعديل':'حجز'}</button> <button class="btn s" onclick="SLOT=null;EB=null;SP=0;draw()">إلغاء</button>
 <details style="margin-top:10px"><summary>طفل غير مسجل؟ سجّله الآن</summary><div class="f"><div><label>الاسم</label><input id="qn"></div><div><label>تاريخ الميلاد</label><input id="qbd" type="date"></div><div><label>هاتف ولي الأمر</label><input id="qph" type="tel"></div></div><button class="btn s" onclick="savQP()">تسجيل الطفل</button></details></div>`}
-function addB(){const th=$('#bt').value,d=$('#bd2').value,t=$('#bt2').value,m=+$('#bm').value,kid=+$('#bkg').value||0,K=D.k.find(x=>x.id==kid),sv=K?K.sv:$('#bs').value,pid=K?K.pid:+$('#bp').value,pr=$('#bpr').value;
+function addB(){if(!once())return;const th=$('#bt').value,d=$('#bd2').value,t=$('#bt2').value,m=+$('#bm').value,kid=+$('#bkg').value||0,K=D.k.find(x=>x.id==kid),sv=K?K.sv:$('#bs').value,pid=K?K.pid:+$('#bp').value,pr=$('#bpr').value;
 if(!th||!sv)return msg('أضف أخصائي وخدمة من الإعدادات');if(!pid)return msg('اختر الطفل أولاً');
 if(!d||!t||!(m>0))return msg('أكملي التاريخ والوقت والمدة');
 const s=mins(t),e=s+m,ex=EB;
@@ -226,7 +230,7 @@ if(ex){const c=chk(d);if(c){const q=sug(th,d,s,m,ex,pid);return msg(c+(q?' — �
 const ob=D.b.find(x=>x.id==ex),redo=done(ob)&&ob.cm&&(ob.m!=m||ob.th!=th||ob.pid!=pid);if(redo)unsnap(ob,'تعديل جلسة مكتملة');Object.assign(ob,{pid,th,sv,d,t,m,price,kid});if(redo)snap(ob);EB=null;SLOT=null;SP=0;BT=th;save();BD=d;msg('تم تعديل الحجز');return draw()}
 const n=Math.max(1,Math.min(12,+(($('#rp')||{}).value)||1));if(K&&K.n>0&&D.b.filter(b=>b.kid==kid&&bil(b)).length+n>K.n)return msg('الباقة لا تتسع لهذا العدد من الجلسات');let ok=0,sk=0;
 for(let i=0;i<n;i++){const x=new Date(d+'T12:00');x.setDate(x.getDate()+7*i);const dd=lc(x);
-if(chk(dd)){sk++;continue}D.b.push({id:Date.now()+i,pid,th,sv,d:dd,t,m,price,s:'confirmed',kid});ok++}
+if(chk(dd)){sk++;continue}D.b.push({id:newId(),pid,th,sv,d:dd,t,m,price,s:'confirmed',kid});ok++}
 if(!ok){const c=chk(d),q=sug(th,d,s,m,ex,pid);return msg((c||'غير متاح')+(q?' — أقرب وقت متاح: '+q:''))}SLOT=null;SP=0;BT=th;save();BD=d;msg(sk?'تم حجز '+ok+' وتخطي '+sk+' بسبب عدم التوفر':'تم الحجز');draw()}
 function setS(id,s){const b=D.b.find(x=>x.id==id);if(!b)return;
 if((b.s=='cancelled'||b.s=='no_show')&&(s=='confirmed'||s=='waiting')){const c=D.b.find(x=>x.id!=id&&x.d==b.d&&x.s!='cancelled'&&x.s!='no_show'&&x.pid==b.pid&&mins(b.t)<mins(x.t)+x.m&&mins(x.t)<mins(b.t)+b.m);if(c){draw();return msg('تعارض مع جلسة الساعة '+c.t)}}
@@ -243,6 +247,8 @@ function saveS(id){const b=D.b.find(x=>x.id==id);if(!b)return;
 const K=b.kid&&D.k.find(x=>x.id==b.kid),paid=+$('#sp').value||0,R=K?K.price-kpaid(K):bal(b.pid).remT;
 if(paid<0)return msg('المبلغ غير صحيح');
 if(K&&paid>R)return msg('المبلغ أكبر من المتبقي على الحالة ('+money(Math.max(0,R))+')');
+if(!K&&paid>Math.max(0,R)&&!confirm('المبلغ ('+money(paid)+') أكبر من المتبقي على الحالة ('+money(Math.max(0,R))+'). متأكد إنه مقدم؟'))return;
+if(!once())return;
 const pf=$('#s1').value;
 b.note={perf:pf===''?null:+pf,arr:$('#s2').value.trim(),ex:$('#s3').value.trim(),nt:$('#s4').value.trim(),nx:$('#s5').value.trim()};
 if(b.s=='confirmed'||b.s=='waiting'){b.s='attended';snap(b)}
@@ -291,22 +297,22 @@ ${ps.map(x=>`<div class="row"><span>${x.d} · ${esc(x.m)}</span><span><b>${money
 <details><summary><b>إعدادات متقدمة: نظام الاحتساب لكل نوع جلسة</b></summary><div class="mu">القاعدة الافتراضية: أنواع "أجر ساعة" بأجر ساعة الدكتور، وأنواع "نسبة" بنسبة الدكتور من المدفوع.</div>
 ${D.rl.filter(r=>r.th==t.name).map(r=>`<div class="row"><span>${esc(r.sv)||'كل الخدمات'} · ${{pct:'نسبة',fixed:'مبلغ ثابت',mixed:'مختلط',hourly:'أجر ساعة'}[r.mode]} ${r.mode=='pct'||r.mode=='mixed'?r.pct+'%':''} ${r.mode!='pct'?money(r.fix)+(r.mode=='hourly'?'/ساعة':''):''} · ${{executed:'من قيمة المنفذ',collected:'من المحصّل'}[r.basis]}</span>${dbtn('rl'+r.id,'delRl('+r.id+')','حذف')}</div>`).join('')}
 <div class="f"><div><label>الخدمة</label><select id="rsv"><option value="">كل الخدمات</option>${D.s.map(s=>`<option>${esc(s.name)}</option>`).join('')}</select></div><div><label>النظام</label><select id="rmd"><option value="pct">نسبة</option><option value="fixed">مبلغ ثابت</option><option value="mixed">مختلط</option><option value="hourly">أجر بالساعة (المبلغ الثابت = أجر الساعة)</option></select></div><div><label>النسبة %</label><input id="rpc" type="number" min="0" max="100"></div><div><label>المبلغ الثابت</label><input id="rfx" type="number" min="0"></div><div><label>تُحسب من</label><select id="rbs"><option value="executed">قيمة الجلسات المنفذة (توزيع الباقة على جلساتها)</option><option value="collected">المبلغ المحصّل فعليًا</option></select></div></div><button class="btn" onclick="addRl(${t.id})">حفظ القاعدة</button></details></div>`}
-function payT(id){const t=D.t.find(x=>x.id==id),a=+$('#dpa').value;if(!(a>0))return msg('اكتب مبلغًا صحيحًا');D.dp.push({id:Date.now(),th:t.name,a,m:$('#dpm').value,d:$('#dpd').value||td()});save();msg('تم تسجيل الصرف');draw()}
+function payT(id){if(!once())return;const t=D.t.find(x=>x.id==id),a=+$('#dpa').value;if(!(a>0))return msg('اكتب مبلغًا صحيحًا');D.dp.push({id:newId(),th:t.name,a,m:$('#dpm').value,d:$('#dpd').value||td()});save();msg('تم تسجيل الصرف');draw()}
 function delDp(id){D.dp=D.dp.filter(x=>x.id!=id);save()}
 function addRl(id){const t=D.t.find(x=>x.id==id),md=$('#rmd').value,pc=+$('#rpc').value||0,fx=+$('#rfx').value||0,sv=$('#rsv').value;
 if(md!='fixed'&&md!='hourly'&&!(pc>0&&pc<=100))return msg('اكتب نسبة صحيحة');if(md!='pct'&&!(fx>0))return msg('اكتب المبلغ الثابت');
-D.rl=D.rl.filter(r=>!(r.th==t.name&&r.sv==sv));D.rl.push({id:Date.now(),th:t.name,sv,mode:md,pct:pc,fix:fx,basis:$('#rbs').value});save();msg('تم الحفظ');draw()}
+D.rl=D.rl.filter(r=>!(r.th==t.name&&r.sv==sv));D.rl.push({id:newId(),th:t.name,sv,mode:md,pct:pc,fix:fx,basis:$('#rbs').value});save();msg('تم الحفظ');draw()}
 function delRl(id){D.rl=D.rl.filter(r=>r.id!=id);save()}
 function pkSec(p){const ks=D.k.filter(k=>k.pid==p.id).sort((a,b)=>b.start.localeCompare(a.start));
 return `<h3>الباقات والاشتراكات</h3>${ks.map(k=>{const i=kinfo(k),pd=kpaid(k),rm=k.price-pd;return `<div class="c"><b>${esc(k.name)}</b> <span class="tag">${kst(k)}</span> <span class="tag">${{active:'نشطة',closed:'مغلقة'}[k.st]||k.st}</span>${i.al.map(a=>` <span class="tag bad">${a}</span>`).join('')}<div class="mu">${esc(k.sv)} · ${k.start} ← ${k.end||'—'}${k.th?' · '+esc(k.th):''}</div><div class="mu">${k.n>0?`الجلسات ${i.u}/${k.n} · المتبقية ${i.r}`:`جلسات منفذة ${i.u}`} · السعر ${money(k.price)} · المدفوع ${money(pd)} · <span class="${rm>0?'bad':'ok'}">المتبقي ${money(Math.max(0,rm))}</span></div><div style="margin-top:8px"><button class="btn s" onclick="KD=${KD==k.id?'null':k.id};draw()">سجل الاستخدام</button> <button class="btn s" onclick="renK(${k.id})">تجديد</button> ${k.st!='cancelled'?`${WR!='secretary'?`<button class="btn s" onclick="editPk(${k.id})">تعديل</button> `:''}<button class="btn s bad" onclick="cxlPk(${k.id})">حذف</button> `:''}${k.st=='active'?`<button class="btn s" onclick="clsK(${k.id})">إغلاق</button>`:''}</div>${KD==k.id?kdet(k):''}</div>`}).join('')||'<p class="mu">لا توجد باقات.</p>'}${kform(p)}`}
 function kdet(k){const bs=D.b.filter(b=>b.kid==k.id).sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t)),ys=D.y.filter(y=>y.kid==k.id);
 return `<div class="mu" style="margin-top:8px">الجلسات</div>${bs.map(b=>`<div class="row"><span>${b.d} ${b.t} · ${esc(b.th)}</span><span class="tag">${ST[b.s]}${done(b)||(k.ns&&b.s=='no_show')?' · محسوبة':''}</span></div>`).join('')||'<p class="mu">لا جلسات.</p>'}<div class="mu">الدفعات</div>${ys.map(y=>`<div class="row"><span>${y.r} · ${y.d} · ${esc(y.m)}</span><b>${money(y.a)}</b></div>`).join('')||'<p class="mu">لا دفعات.</p>'}`}
 function kform(p){return `<div class="c"><b>إضافة باقة / اشتراك</b><div class="f"><div><label>اسم الباقة</label><input id="kn" value="باقة علاج طبيعي"></div><div><label>الخدمة</label><select id="ks">${D.s.map(s=>`<option>${esc(s.name)}</option>`).join('')}</select></div><div><label>الأخصائي</label><select id="kt">${D.t.filter(t=>t.on!==0).map(t=>`<option>${esc(t.name)}</option>`).join('')}</select></div><div><label>البداية</label><input id="kst" type="date" value="${td()}"></div><div><label>النهاية</label><input id="ke" type="date"></div><div><label>عدد الجلسات (0 = اشتراك مفتوح)</label><input id="knn" type="number" min="0" value="12"></div><div><label>السعر</label><input id="kpr" type="number" min="0"></div></div><label><input type="checkbox" id="kns" style="width:auto"> يُخصم عدم الحضور من الباقة</label><button class="btn" onclick="addK(${p.id})">حفظ الباقة</button></div>`}
-function addK(pid){const n=$('#kn').value.trim(),pv=$('#kpr').value,ns=+$('#knn').value||0,st=$('#kst').value,en=$('#ke').value;
+function addK(pid){if(!once())return;const n=$('#kn').value.trim(),pv=$('#kpr').value,ns=+$('#knn').value||0,st=$('#kst').value,en=$('#ke').value;
 if(!n||pv===''||!st)return msg('الاسم والسعر وتاريخ البداية مطلوبين');if(en&&en<st)return msg('تاريخ النهاية قبل البداية');
 if(!$('#ks').value||!$('#kt').value)return msg('أضف خدمة وأخصائي من الإعدادات');
-D.k.push({id:Date.now(),pid,name:n,sv:$('#ks').value,th:$('#kt').value,start:st,end:en,n:ns,price:+pv,ns:$('#kns').checked,st:'active'});save();msg('تم حفظ الباقة');draw()}
-function renK(id){const k=D.k.find(x=>x.id==id),s=td(),e=k.end&&k.start?lc(new Date(new Date(s+'T12:00').getTime()+(new Date(k.end+'T12:00')-new Date(k.start+'T12:00')))):'';k.st='closed';D.k.push({...k,id:Date.now(),start:s,end:e,st:'active',from:k.id});save();msg('تم التجديد وسجل الباقة السابقة محفوظ');draw()}
+D.k.push({id:newId(),pid,name:n,sv:$('#ks').value,th:$('#kt').value,start:st,end:en,n:ns,price:+pv,ns:$('#kns').checked,st:'active'});save();msg('تم حفظ الباقة');draw()}
+function renK(id){const k=D.k.find(x=>x.id==id),s=td(),e=k.end&&k.start?lc(new Date(new Date(s+'T12:00').getTime()+(new Date(k.end+'T12:00')-new Date(k.start+'T12:00')))):'';k.st='closed';D.k.push({...k,id:newId(),start:s,end:e,st:'active',from:k.id});save();msg('تم التجديد وسجل الباقة السابقة محفوظ');draw()}
 function clsK(id){D.k.find(x=>x.id==id).st='closed';save();draw()}
 function prep(m){const L=D.b.filter(b=>done(b)&&b.d.slice(0,7)==m&&!isM(b.pid)).sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t)),sum=f=>L.reduce((a,b)=>a+f(b),0),rev=sum(b=>b.price),fee=sum(b=>b.cm?b.cm.v:0),cr=D.p.reduce((a,p)=>a+cred(p.id),0),pk=Math.round(D.k.filter(k=>k.st=='active'&&k.n>0).reduce((a,k)=>a+kv(k)*Math.max(0,k.n-kuse(k)),0));return `<h3>تسعير الجلسات</h3><div class="c"><div>إيراد الجلسات: ${money(rev)} · أجر الدكاترة بالساعة: ${money(fee)} · الفرق: <b class="${rev<fee?'bad':'ok'}">${money(rev-fee)}</b></div><div>ساعات العمل: ${+(sum(b=>b.m)/60).toFixed(2)} · أرصدة دائنة: ${money(cr)} · قيمة جلسات الباقات المتبقية: ${money(pk)}</div><div class="mu">بدون اشتراكات الشهر.</div>${L.map(b=>`<div class="row"><div>${b.d} · ${esc(pn(b.pid))} · ${b.m} د<div class="mu">${b.kid?'من باقة':b.pr?'أساسي '+money(b.pr.base)+' · خصم '+money(b.pr.disc):'جلسة قديمة'} · نهائي ${money(b.price)} · أجر ${money(b.cm?b.cm.v:0)}</div></div><b class="${b.price<(b.cm?b.cm.v:0)?'bad':''}">${money(b.price-(b.cm?b.cm.v:0))}</b></div>`).join('')}</div>`}
 function reps(){const m=SM,col=D.y.filter(y=>y.d.slice(0,7)==m).reduce((a,y)=>a+y.a,0),rec=D.p.reduce((a,p)=>a+Math.max(0,bal(p.id).rem),0),ts=D.t.map(t=>({t,e:earn(t,m),a:earn(t,'')})),dd=ts.reduce((a,x)=>a+x.e.tot,0),dpd=ts.reduce((a,x)=>a+x.e.paid,0),ex=D.ex.filter(x=>x.d.slice(0,7)==m),exs=ex.reduce((a,x)=>a+x.a,0),net=col-dd;
@@ -315,7 +321,7 @@ return `${accTabs()}<h2>التقارير</h2><div class="c"><label>الشهر</l
 <h3>المركز</h3><div class="g">${k('المحصل (صافي بعد الاسترداد)',col,'ok')}${k('استرداد مبالغ المرضى',-D.y.filter(y=>y.ref&&y.d.slice(0,7)==m||(!y.ref&&y.m=='استرداد'&&y.d.slice(0,7)==m)).reduce((a,y)=>a+y.a,0))}${k('مستحقات على المرضى',rec,'bad')}${k('مستحقات الأطباء',dd)}${k('مدفوع للأطباء',dpd)}${k('صافي نصيب المركز',net)}${k('المصروفات',exs)}${k('صافي الربح',net-exs,net-exs<0?'bad':'ok')}</div>
 <h3>الأطباء</h3><div class="c">${ts.map(x=>`<div class="row"><div><b>${esc(x.t.name)}</b><div class="mu">جلسات ${x.e.rows.length} · مستحق ${money(x.e.tot)} · مدفوع ${money(x.e.paid)}</div></div><b class="${x.a.rem>0?'bad':''}">المتبقي الكلي ${money(x.a.rem)}</b></div>`).join('')}</div>
 ${prep(m)}${rsec()}<h3>استرداد مبالغ المرضى (ليس مصروف تشغيل)</h3><div class="c">${D.y.filter(y=>(y.ref||y.m=='استرداد')&&y.d.slice(0,7)==m).map(y=>`<div class="row"><span>${y.d} · ${esc(pn(y.pid))} · ${esc(y.src||'')} · ${esc(y.note||'')} · ${esc(y.by||'')}</span><b>${money(-y.a)}</b></div>`).join('')||'<p class="mu">لا يوجد.</p>'}</div><h3>المصروفات</h3><div class="c"><div class="f"><div><label>البند</label><input id="exn"></div><div><label>المبلغ</label><input id="exa" type="number" min="1"></div><div><label>التاريخ</label><input id="exd" type="date" value="${td()}"></div></div><button class="btn" onclick="addEx()">إضافة مصروف</button>${ex.map(x=>`<div class="row"><span>${x.d} · ${esc(x.n)}</span><span><b>${money(x.a)}</b> ${dbtn('ex'+x.id,'delEx('+x.id+')','حذف')}</span></div>`).join('')}</div>`}
-function addEx(){const a=+$('#exa').value;if(!(a>0))return msg('اكتب مبلغًا صحيحًا');D.ex.push({id:Date.now(),n:$('#exn').value.trim()||'مصروف',a,d:$('#exd').value||td()});save();msg('تم الحفظ');draw()}
+function addEx(){if(!once())return;const a=+$('#exa').value;if(!(a>0))return msg('اكتب مبلغًا صحيحًا');D.ex.push({id:newId(),n:$('#exn').value.trim()||'مصروف',a,d:$('#exd').value||td()});save();msg('تم الحفظ');draw()}
 function delEx(id){D.ex=D.ex.filter(x=>x.id!=id);save()}
 const endT=(t,m)=>{const x=mins(t)+(+m||0);return String(Math.floor(x/60)%24).padStart(2,'0')+':'+String(x%60).padStart(2,'0')};
 function uend(){$('#bend').textContent=endT($('#bt2').value||'00:00',+$('#bm').value)}
@@ -350,14 +356,14 @@ if(isM(b.pid)){const r=bal(b.pid);return{p:r.paid,r:Math.max(0,r.rem),pk:0}}cons
 function shS(id,s){const b=D.b.find(x=>x.id==id);if(!b)return;if(s=='attended'&&!b.at)b.at=nowT();setS(id,s)}
 function shAt(id,v){const b=D.b.find(x=>x.id==id);if(b){b.at=v;save()}}
 function shT(i){SHT=i<0?'':D.s[i].name;draw()}
-function shDr(id){if(!id)return;go('set');TD=id;SM=SHD.slice(0,7);draw()}
+function shDr(id){if(!id)return;if(!allowed('set'))return msg('كشف حساب الأطباء للمدير بس');go('set');TD=id;SM=SHD.slice(0,7);draw()}
 function shfp(){const q=nd($('#sps').value.trim().toLowerCase());$('#spb').innerHTML=pop(q,0,0);shpd()}
 function shpd(){const p=D.p.find(x=>x.id==+$('#spb').value);if(p&&$('#sdm')){const v=String(+p.sd||60);if([...$('#sdm').options].some(o=>o.value==v))$('#sdm').value=v;const lb=D.b.filter(x=>x.pid==p.id).sort((a,c)=>(c.d+c.t).localeCompare(a.d+a.t))[0],ad=D.s.find(q=>q.name.includes('كبار')),sv=lb?lb.sv:'';if(sv&&$('#ssv')&&[...$('#ssv').options].some(o=>o.value==sv))$('#ssv').value=sv}}
-function payRow(id){const b=D.b.find(x=>x.id==id),a=+$('#py'+id).value;if(!b||!(a>0))return msg('اكتب مبلغًا صحيحًا');
+function payRow(id){if(!once())return;const b=D.b.find(x=>x.id==id),a=+$('#py'+id).value;if(!b||!(a>0))return msg('اكتب مبلغًا صحيحًا');
 const K=b.kid&&D.k.find(x=>x.id==b.kid),R=K?K.price-kpaid(K):bal(b.pid).remT;if(K&&a>R)return msg('المبلغ أكبر من المتبقي ('+money(Math.max(0,R))+')');
 D.y.push({pid:b.pid,bid:b.id,kid:b.kid||0,a,m:$('#spm')?$('#spm').value:'Cash',d:payD(SHD),by:UN,r:'R-'+nrn(),id:uid()});save();msg('تم تسجيل الدفعة');draw()}
 function shNewSv(){const n=$('#nsn').value.trim(),p=$('#nsp').value;if(!n||p==='')return msg('اكتب اسم القسم وسعر الجلسة');if(D.s.some(x=>x.name==n))return msg('القسم موجود');D.s.push({id:uid(),name:n,price:+p,ty:$('#nst').value||(n.includes('كبار')?'p':'h')});save();msg('تمت إضافة القسم');draw()}
-function shAdd(){const pid=+$('#spb').value,sv=$('#ssv').value,th=$('#sth').value,m=+$('#sdm').value,at=$('#sat').value||nowT(),d=SHD,pay=+$('#spy').value||0;
+function shAdd(){if(!once())return;const pid=+$('#spb').value,sv=$('#ssv').value,th=$('#sth').value,m=+$('#sdm').value,at=$('#sat').value||nowT(),d=SHD,pay=+$('#spy').value||0;
 if(!pid)return msg('اختر الحالة');if(!th||!sv)return msg('اختر القسم والدكتور');
 const ex=D.b.find(x=>x.d==d&&x.pid==pid&&x.sv==sv&&(x.s=='confirmed'||x.s=='waiting'));
 let b=ex;
@@ -393,7 +399,7 @@ ${D.s.some(x=>x.name.includes('كبار'))?'':'<p class="bad">مفيش نوع ل
 <h3>حسب نوع الجلسة</h3><div class="c">${Object.keys(byS).map(n=>`<div class="row"><b>${esc(n)}</b><span>${byS[n].n} حالة · ${byS[n].d} مكتملة</span></div>`).join('')||'<p class="mu">لا بيانات.</p>'}</div>`}
 let FD=td();
 function delRow(id){const b=D.b.find(x=>x.id==id);if(!b)return;unsnap(b,'حذف حالة من الشيت');D.b=D.b.filter(x=>x.id!=id);D.y=D.y.filter(y=>y.bid!=id);save()}
-function addFx(){const a=+$('#fxa').value;if(!(a>0))return msg('اكتب مبلغًا صحيحًا');D.ex.push({id:Date.now(),n:$('#fxn').value.trim()||'مصروف',a,d:ADM?FD:td(),m:$('#fxm').value||'Cash'});save();msg('تم الحفظ');draw()}
+function addFx(){if(!once())return;const a=+$('#fxa').value;if(!(a>0))return msg('اكتب مبلغًا صحيحًا');D.ex.push({id:newId(),n:$('#fxn').value.trim()||'مصروف',a,d:ADM?FD:td(),m:$('#fxm').value||'Cash'});save();msg('تم الحفظ');draw()}
 function fin(){const d=ADM?FD:td(),ys=D.y.filter(y=>y.d==d),ex=D.ex.filter(x=>x.d==d),inc=ys.reduce((a,y)=>a+y.a,0),exs=ex.reduce((a,x)=>a+x.a,0),by=m=>ys.filter(y=>y.m==m).reduce((a,y)=>a+y.a,0),cx=ex.filter(x=>(x.m||'Cash')=='Cash').reduce((a,x)=>a+x.a,0);
 const k=(l,v,c)=>`<div class="c k"><span>${l}</span><b class="${c||''}">${money(v)}</b></div>`;
 return `<h2>الدخل والمصاريف اليومية</h2>${ADM?`<div class="c"><input type="date" value="${d}" onchange="FD=this.value||td();draw()"></div>`:`<div class="c mu">اليوم: ${d}</div>`}
@@ -403,7 +409,7 @@ return `<h2>الدخل والمصاريف اليومية</h2>${ADM?`<div class="
 <h3>الدخل</h3><div class="c">${ys.map(y=>`<div class="row"><span>${y.r} · ${esc(pn(y.pid))} · ${esc(y.m)}${y.kid?' · '+kname(y.kid):''}</span><b class="ok">${money(y.a)}</b></div>`).join('')||'<p class="mu">لا دفعات.</p>'}</div>
 <h3>المصاريف</h3><div class="c"><div class="f"><div><label>البند</label><input id="fxn"></div><div><label>المبلغ</label><input id="fxa" type="number" min="1"></div><div><label>طريقة الدفع</label><select id="fxm"><option>Cash</option><option>InstaPay</option><option>Bank Transfer</option></select></div></div><button class="btn" onclick="addFx()">إضافة مصروف</button>${ex.map(x=>`<div class="row"><span>${esc(x.n)} · ${esc(x.m||'Cash')}</span><span><b>${money(x.a)}</b> ${dbtn('fx'+x.id,'delEx('+x.id+')','حذف')}</span></div>`).join('')}</div>`}
 let UID=null,UN='',USR=null,PF={},SR=[],SQ='';
-const rl=()=>{if(!SH||ADM)return 'admin';const r=(D.st||[]).find(x=>x.id==UID);return UID&&r?r.role:'none'};
+const rl=()=>{if(!SH||ADM)return 'admin';return WR||'none'};
 const allowed=v=>{const r=rl();if(r=='admin')return true;if(r=='doctor')return v!='set'&&v!='rep'&&v!='stf';if(r=='secretary')return['sh','pats','prof','books','fin'].includes(v);return false};
 const lockedHtml=()=>`<div class="c"><b>غير مصرح لك بالدخول</b><p class="mu">${esc(UN||'مستخدم')} — لم يحدد المدير صلاحيتك بعد. اطلب منه إضافتك من الحسابات ← الصلاحيات.</p></div>`;
 const roleLb=r=>({admin:'مدير',doctor:'دكتور',secretary:'سكرتارية',none:'بدون صلاحية'}[r]);
@@ -420,7 +426,7 @@ return `${accTabs()}<h2>الصلاحيات</h2><div class="c"><p class="mu">ال
 function savT(){const n=$('#tn').value.trim();if(!n)return msg('الاسم مطلوب');
 if(D.t.some(x=>x.id!=ET&&x.name==n))return msg('الاسم مسجل بالفعل');
 if(($('#twe').value||'21:00')<=($('#tws').value||'09:00'))return msg('نهاية الدوام قبل البداية');const o={ws:$('#tws').value||'09:00',we:$('#twe').value||'21:00',bs:$('#tbs').value,be:$('#tbe').value,wd:[0,1,2,3,4,5,6].filter(i=>$('#dw'+i).checked),sp:$('#tsp').value.trim(),ph:nd($('#tph').value.trim()),hr:$('#tcr').value===''?60:+$('#tcr').value,sal:+$('#tsl').value||0,ap:$('#tap').value===''?50:Math.min(100,Math.max(0,+$('#tap').value))};
-if(ET){const x=D.t.find(y=>y.id==ET);D.b.forEach(b=>{if(b.th==x.name)b.th=n});[D.rl,D.dp,D.k,D.lg].forEach(L=>L.forEach(r=>{if(r.th==x.name)r.th=n}));Object.assign(x,{name:n,...o});ET=null}else D.t.push({id:Date.now(),name:n,on:1,...o});
+if(ET){const x=D.t.find(y=>y.id==ET);D.b.forEach(b=>{if(b.th==x.name)b.th=n});[D.rl,D.dp,D.k,D.lg].forEach(L=>L.forEach(r=>{if(r.th==x.name)r.th=n}));Object.assign(x,{name:n,...o});ET=null}else D.t.push({id:newId(),name:n,on:1,...o});
 save();msg('تم الحفظ');draw()}
 function tog(id){const x=D.t.find(y=>y.id==id);x.on=x.on===0?1:0;save();draw()}
 function delT(id){const x=D.t.find(y=>y.id==id);if(D.b.some(b=>b.th==x.name)||D.dp.some(d=>d.th==x.name)||D.rl.some(r=>r.th==x.name)){x.on=0;save();return msg('عليه حجوزات، تم إيقافه بدل الحذف')}D.t=D.t.filter(y=>y.id!=id);save()}
@@ -434,11 +440,13 @@ function imp(){if(SH)return msg('الاستعادة اليدوية غير متا
 
 let ADM=true;
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let __idc=0;const newId=()=>{__idc=Math.max(__idc+1,Date.now());return __idc};
 const nrn=()=>Math.max(0,...D.y.map(y=>+String(y.r).replace(/\D/g,'')||0))+1;
 const sj=o=>JSON.stringify(o,(k,v)=>v&&typeof v=='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
 const clone=o=>JSON.parse(JSON.stringify(o));
 const CL={p:'patients',b:'bookings',y:'payments',k:'packages',rl:'rules',dp:'payouts',ex:'expenses',lg:'logs',t:'therapists',s:'services',st:'staff',vd:'voids',wo:'writeoffs',m:'meta'};
-let SH=false,LEG=null,RDY=false,PR=0,DBH=null,MSGB='',FL=0,TM=null,LT=null,FT2=0;
+let SH=false,LEG=null,RDY=false,PR=0,DBH=null,MSGB='',FL=0,TM=null,LT=null,FT2=0,SAVEBAD='',RT1=null,RESUB=null,OFFL=false,OFFSHOW=false;
+const UNSUB={},SEEN={};
 const SYN={},RM={},PEND={},LDD={};Object.keys(CL).forEach(c=>{SYN[c]={};RM[c]={}});
 const its=c=>c=='m'?[{id:'main',buf:+D.buf||0}]:D[c]||(D[c]=[]);
 const typing=()=>{const a=document.activeElement;return !!a&&/^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName)};
@@ -453,9 +461,13 @@ try{for(const key of Object.keys(PEND)){const p=key.split('/'),c=p[0],id=p.slice
 if(PEND[key]==2||!cur){await ref.delete();delete SYN[c][id];delete PEND[key];continue}
 const j=sj(cur);await ref.set(clone(cur));SYN[c][id]=j;const now=its(c).find(x=>String(x.id)==id);if(now&&sj(now)==j)delete PEND[key]}}
 catch(e){FL=0;return fail(e)}
-FL=0;if(Object.keys(PEND).length)TM=setTimeout(flush,250)}
-function fail(e){const code=e&&e.code;if(code=='unavailable'&&!FT2){FT2=1;setTimeout(()=>{FT2=0;flush()},1500);return}
-msg(code=='quota_exceeded'?'امتلأت سعة قاعدة البيانات المشتركة':'تعذر الحفظ — قد لا تملك صلاحية التعديل. تم الرجوع لآخر نسخة محفوظة');revert()}
+FL=0;if(SAVEBAD){SAVEBAD='';MSGB='';rdraw()}if(Object.keys(PEND).length)TM=setTimeout(flush,250)}
+function fail(e){const code=e&&e.code;if((code=='unavailable'||code=='deadline-exceeded'||code=='internal')&&!FT2){FT2=1;setTimeout(()=>{FT2=0;flush()},1500);return}
+SAVEBAD=code||'error';
+MSGB=code=='permission-denied'?'الحفظ مرفوض: الحساب ده مش مسموح له يكتب في القاعدة.':
+     code=='quota_exceeded'?'امتلأت سعة القاعدة المشتركة. اعمل نسخة احتياطية فورًا.':
+     'تعذر الحفظ — النت واقع أو القاعدة مش بترد.';
+msg(MSGB);rdraw();clearTimeout(RT1);RT1=setTimeout(()=>{if(Object.keys(PEND).length)flush()},8000)}
 function revert(){Object.keys(PEND).forEach(k=>delete PEND[k]);for(const c in CL){if(c=='m'){D.buf=RM.m.main?+RM.m.main.buf||0:0;continue}D[c]=Object.keys(RM[c]).map(id=>clone(RM[c][id]));SYN[c]={};Object.keys(RM[c]).forEach(id=>{SYN[c][id]=sj(RM[c][id])})}draw()}
 function onSnap(c,snap){if(c!='m'&&!D[c])D[c]=[];const rem={};snap.docs.forEach(d=>{rem[d.id]=d.data()});RM[c]=rem;
 if(c=='m'){if(rem.main){D.buf=+rem.main.buf||0;SYN.m.main=sj(rem.main)}}
@@ -463,15 +475,18 @@ else{const loc={};D[c].forEach(x=>{loc[String(x.id)]=x});const next=[];
 for(const id in rem){const k=c+'/'+id;if(PEND[k]==2)continue;if(PEND[k]==1&&loc[id]){next.push(loc[id]);continue}next.push(clone(rem[id]));SYN[c][id]=sj(rem[id])}
 for(const id in loc)if(!(id in rem)){const k=c+'/'+id;if(PEND[k]==1||SYN[c][id]===undefined)next.push(loc[id]);else delete SYN[c][id]}
 D[c]=next}
-if(!snap.metadata.fromCache)LDD[c]=1;
-if(!RDY&&Object.keys(CL).every(k=>LDD[k])){RDY=true;clearTimeout(LT);MSGB='';mig();draw();return}
+OFFL=!!snap.metadata.fromCache;if(!OFFL)OFFSHOW=false;SEEN[c]=1;
+if(!RDY&&Object.keys(CL).every(k=>SEEN[k])){RDY=true;clearTimeout(LT);mig();draw();setTimeout(function(){if(OFFL){OFFSHOW=true;rdraw()}},4000);return}
 if(RDY)rdraw()}
 function banner(){if(!SH)return '';
-if(!RDY)return `<div class="c"><b>جاري تحميل البيانات المشتركة…</b>${MSGB?`<p class="bad">${MSGB}</p><button class="btn s" onclick="useLocal()">العمل على النسخة المحلية مؤقتًا</button>`:''}</div>`;
+if(!RDY)return `<div class="c"><b>جاري تحميل البيانات المشتركة…</b>${MSGB?`<p class="bad">${MSGB}</p><button class="btn s" onclick="retryAll()">إعادة المحاولة</button>`:''}</div>`;
 let h=`<div class="mu" style="text-align:end">${esc(UN||'مستخدم')} · ${roleLb(rl())}</div>`;
+if(SAVEBAD)h+=`<div class="c" style="border:2px solid var(--bad)"><b class="bad">في تعديلات لسه ما اتحفظتش في القاعدة</b><p class="mu">${esc(MSGB)}</p><p class="mu">التعديلات موجودة على الجهاز والنظام بيحاول يرفعها تاني. خد نسخة احتياطية من الزرار فوق.</p></div>`;
+else if(OFFSHOW)h+=`<div class="c" style="border:2px solid var(--bad)"><b class="bad">مفيش نت</b><p class="mu">الشغل بيتسجل على الجهاز وهيروح للقاعدة أول ما النت يرجع.</p></div>`;
 if(LEG&&(LEG.p.length||LEG.b.length||LEG.t.length)&&!D.p.length&&!D.b.length&&!D.y.length&&!D.t.length&&!localStorage.getItem('fs_mig_done'))h+=`<div class="c"><b>القاعدة المشتركة فارغة</b><p class="mu">يوجد على هذا الجهاز بيانات سابقة (${LEG.p.length} مريض، ${LEG.b.length} حجز). ارفعها مرة واحدة فقط لتظهر لكل الفريق.</p><button class="btn" onclick="migr()">رفع البيانات الحالية للقاعدة المشتركة</button></div>`;
 return h}
 function useLocal(){SH=false;D=LEG;clearTimeout(LT);draw()}
+function retryAll(){MSGB='';SAVEBAD='';if(RESUB)RESUB();draw()}
 function migr(){if(!LEG)return;['p','b','y','k','rl','dp','ex','lg','t','s'].forEach(c=>{D[c]=clone(LEG[c]||[])});D.buf=LEG.buf||0;
 D.y.forEach(y=>{if(!y.id)y.id='y'+String(y.r||uid())});D.s.forEach(x=>{if(!x.id)x.id=uid()});D.lg.forEach(l=>{if(l.id==null)l.id=uid()});
 try{localStorage.setItem('fs_mig_done','1')}catch(e){}save();msg('جاري رفع البيانات...');draw()}
@@ -484,7 +499,7 @@ function voidIt(label,b,pid,upd){const why=(prompt('سبب إلغاء '+label+'�
 const amt=(b.y||[]).reduce((a,y)=>a+y.a,0)||(b.ex||b.dp||[]).reduce((a,x)=>a+(+x.a||0),0);
 LS('vd').push({id:uid(),d:td(),at:new Date().toLocaleTimeString('ar-EG'),by:UN,label,why,amt,pid:pid||0,data:JSON.stringify(b),upd:upd?JSON.stringify(upd):''});
 for(const c in b){const s=new Set(b[c].map(x=>x.id));D[c]=D[c].filter(x=>!s.has(x.id))}save();return true}
-delY=r=>{const y=D.y.filter(x=>x.r==r);if(y.length)voidIt('دفعة '+r,{y:clone(y)},y[0].pid)};
+delY=k=>{let y=D.y.filter(x=>x.id!=null&&String(x.id)===String(k));if(y.length){const f=y[0];if(f.r)y=D.y.filter(x=>x.r===f.r&&x.pid==f.pid&&x.d==f.d)}else y=D.y.filter(x=>x.r==k);if(y.length)voidIt('دفعة '+(y[0].r||''),{y:clone(y)},y[0].pid)};
 function voidB(id,withPay){const b=D.b.find(x=>x.id==id);if(!b)return;const o={b:[clone(b)]};if(withPay)o.y=clone(D.y.filter(y=>y.bid==id));if(voidIt('جلسة '+b.d+' '+pn(b.pid),o,b.pid)){unsnap(b,'إلغاء جلسة');save()}}
 delB=id=>voidB(id);delRow=id=>voidB(id,1);
 delP=id=>{const o={p:clone(D.p.filter(x=>x.id==id)),b:clone(D.b.filter(x=>x.pid==id)),y:clone(D.y.filter(x=>x.pid==id)),k:clone(D.k.filter(x=>x.pid==id))};if(voidIt('ملف '+pn(id),o,id)){V='pats';PID=null}};
@@ -513,7 +528,7 @@ nav button.on,.c>.btn.s[style*="background"]{background:var(--pr)!important;colo
 var HV=[];
 function payD(def){const e=$('#payd'),d=(e&&e.value)||def;return d>td()?td():d}
 function payList(d){const L=D.y.filter(y=>y.d==d&&y.m!='تحويل رصيد'),P={};L.forEach(y=>(P[y.pid]=P[y.pid]||[]).push(y));const R=Object.keys(P).map(id=>{const a=P[id].reduce((s,y)=>s+y.a,0),c=D.b.filter(b=>b.pid==id&&b.d==d&&done(b)&&!b.kid).reduce((s,b)=>s+b.price,0);return `<div class="row"><div>${esc(pn(+id))}<div class="mu">${[...new Set(P[id].map(y=>y.m))].map(esc).join(' · ')}${a>c?' · منها '+money(a-c)+' حساب سابق أو مقدم':''}</div></div><b>${money(a)}</b></div>`}).join('');return `<div class="c"><b>كل الفلوس المستلمة يوم ${d}: ${money(L.reduce((s,y)=>s+y.a,0))}</b>${R||'<p class="mu">لا يوجد.</p>'}</div>`}
-const sh0=sheet;sheet=()=>`<div class="c"><label>تاريخ الدفع للمبالغ المسجلة من الشيت</label><input id="payd" type="date" value="${SHD}" max="${td()}"></div>`+sh0()+payList(SHD);
+const sh0=sheet;sheet=()=>sh0()+`<div class="c"><label>تاريخ الدفع للمبالغ المسجلة من الشيت</label><input id="payd" type="date" value="${SHD}" max="${td()}"></div>`+payList(SHD);
 function cxlPk(id){const k=D.k.find(x=>x.id==id);if(!k)return;const ys=D.y.filter(y=>y.kid==id);let ch='';if(ys.length){ch=(prompt('الباقة عليها دفعات. اكتب 1 لو الدفعة اتسجلت غلط (تتلغي)، أو 2 لو الفلوس اتستلمت فعلًا (تبقى رصيد للمريض)')||'').trim();if(ch!='1'&&ch!='2')return msg('لم يتم الإلغاء')}
 const bs=D.b.filter(b=>b.kid==id),upd={b:clone(bs),y:ch=='2'?clone(ys):[]},o={k:[clone(k)]};if(ch=='1')o.y=clone(ys);if(!voidIt('باقة '+k.name,o,k.pid,upd))return;
 bs.forEach(b=>{const s=D.s.find(q=>q.name==b.sv);b.kid=0;b.price=dpr(b.pid,s?s.price:0,b.d);if(done(b))setpr(b)});if(ch=='2')ys.forEach(y=>y.kid=0);save();draw()}
@@ -551,9 +566,10 @@ document.head.insertAdjacentHTML('beforeend',`<style>:root,:root[data-theme="lig
 .hm summary{font-weight:800;font-size:17px;cursor:pointer;min-height:32px}.h1{border-inline-start:8px solid #c4302b}.h2{border-inline-start:8px solid #ffc43d}.h3{border-inline-start:8px solid #6e2a7c}.h4{border-inline-start:8px solid #0a7d4f}
 @media(max-width:700px){table.cards,table.cards tbody,table.cards tr,table.cards td{display:block;width:100%;min-width:0;box-sizing:border-box}table.cards thead{display:none}table.cards tr{border:2px solid var(--bd);border-radius:18px;margin-bottom:12px;padding:8px 12px;background:var(--card)!important}table.cards td{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;border:0;padding:5px 0}table.cards td[data-l]::before{content:attr(data-l);color:var(--mu);font-size:13px}table.cards td[colspan]::before{content:none}.sc{overflow:visible}}
 #stm table.cards td{font-size:14px}</style>`);
+document.head.insertAdjacentHTML('beforeend',`<style>:root,:root[data-theme="light"]{--bg:#f4f7fb;--card:#fff;--tx:#10233b;--mu:#5b6b82;--pr:#03357a;--pl:#e6ecf7;--bd:#e1e7f0;--ok:#0f8a57;--bad:#d23b32;--on:#fff;--step:#6e2a7c}.c{box-shadow:0 1px 3px #10233b14}table.cards tr{box-shadow:0 1px 3px #10233b14}</style>`);
 const FB={apiKey:"AIzaSyCCQJcVrqwaHxBb3wI3qZ5rbLRsfRQp_Ho",authDomain:"first-step-centre.firebaseapp.com",projectId:"first-step-centre",storageBucket:"first-step-centre.firebasestorage.app",messagingSenderId:"726090884601",appId:"1:726090884601:web:dd8421f9aae97e8fe74928"};
 const gate=document.createElement('div');gate.style.cssText='position:fixed;inset:0;z-index:999;background:var(--bg);color:var(--tx);display:flex;align-items:center;justify-content:center;padding:24px';
-gate.innerHTML='<div class="c" style="width:100%;max-width:340px"><img class="logo" src="logo.png" alt="" onerror="this.remove()"><h3>مركز الخطوة الأولى</h3><label>الإيميل</label><input id="le" type="email" dir="ltr"><label>كلمة السر</label><input id="lp" type="password" dir="ltr"><button class="btn" id="lb">دخول</button><p class="bad" id="lm"></p></div>';
+gate.innerHTML='<div class="c" style="width:100%;max-width:340px"><img class="logo" src="logo.png" alt="" onerror="this.remove()"><h3>مركز الخطوة الأولى</h3><label>الإيميل</label><input id="le" type="email" dir="ltr"><label>كلمة السر</label><input id="lp" type="password" dir="ltr"><button class="btn" id="lb">دخول</button><button class="btn s" id="lrst" style="margin-top:8px">نسيت كلمة السر</button><p class="bad" id="lm"></p></div>';
 document.body.appendChild(gate);
 const bar=document.createElement('div');bar.style.cssText='display:none;gap:8px;justify-content:center;padding:8px;flex-wrap:wrap';
 bar.innerHTML='<button class="btn s" id="bi">استيراد نسخة احتياطية</button><button class="btn s" id="bs">ملخص للمطابقة</button><button class="btn s" id="bo">خروج</button><div id="bp" style="width:100%"></div>';
@@ -561,11 +577,12 @@ document.body.prepend(bar);const bk=document.createElement('button');bk.classNam
 let last=0;try{last=+localStorage.getItem('fs_bk')||0}catch(e){}if(Date.now()-last>6048e5)bk.textContent='⚠ خد نسخة احتياطية';bar.insertAdjacentHTML('beforebegin','<img class="logo" src="logo.png" alt="" onerror="this.remove()">');
 const sum=x=>`مرضى ${x.p.length} · حجوزات ${x.b.length} · باقات ${(x.k||[]).length} · دفعات ${x.y.length} بإجمالي ${x.y.reduce((a,y)=>a+(+y.a||0),0)} · مصروفات ${(x.ex||[]).reduce((a,e)=>a+(+e.a||0),0)}`;
 if(typeof firebase=='undefined')$('#lm').textContent='تعذر تحميل Firebase، تأكد من الإنترنت';else{
-firebase.initializeApp(FB);const au=firebase.auth(),db=firebase.firestore();db.settings({ignoreUndefinedProperties:true,merge:true});let started=false;
+firebase.initializeApp(FB);const au=firebase.auth(),db=firebase.firestore();db.settings({ignoreUndefinedProperties:true});let started=false;
 $('#lb').onclick=()=>au.signInWithEmailAndPassword($('#le').value.trim(),$('#lp').value).catch(()=>$('#lm').textContent='الإيميل أو كلمة السر غير صحيحة');
+$('#lrst').onclick=()=>{const e=($('#le').value||'').trim();if(!e)return $('#lm').textContent='اكتب الإيميل الأول';au.sendPasswordResetEmail(e).then(()=>$('#lm').textContent='بعتنالك لينك على الإيميل').catch(()=>$('#lm').textContent='تعذر الإرسال — راجع الإيميل')};
 $('#bo').onclick=()=>au.signOut().then(()=>location.reload());
 $('#bs').onclick=()=>$('#bp').innerHTML=RDY?`<div class="c">${sum(D)}</div>`:'<div class="c">البيانات لسه بتتحمل</div>';
-const NM={vd:'ملغاة',wo:'إسقاطات',p:'مرضى',b:'حجوزات',y:'دفعات',k:'باقات',rl:'قواعد أجر',dp:'قبض دكاترة',ex:'مصروفات',lg:'سجلات',t:'دكاترة',s:'خدمات'};
+const NM={vd:'ملغاة',wo:'إسقاطات',p:'مرضى',b:'حجوزات',y:'دفعات',k:'باقات',rl:'قواعد أجر',dp:'قبض دكاترة',ex:'مصروفات',lg:'سجلات',t:'دكاترة',s:'خدمات',st:'صلاحيات',m:'إعدادات'};
 const bx=document.createElement('button');bx.className='btn s';bx.id='bx';bx.textContent='استرجاع الناقص';bar.insertBefore(bx,$('#bs'));
 bx.onclick=()=>{if(!RDY)return msg('انتظر تحميل البيانات');$('#bp').innerHTML='<div class="c"><label>الصق النسخة الاحتياطية من النظام القديم</label><textarea id="xt" rows="5"></textarea><button class="btn" id="xg">مراجعة</button><div id="xr"></div></div>';
 $('#xg').onclick=()=>{let x;try{x=JSON.parse($('#xt').value);if(!x.p||!x.b||!x.y)throw 0}catch(e){return msg('النص غير كامل أو غير صالح')}
@@ -585,7 +602,8 @@ $('#ua').onclick=()=>{const e=$('#ue').value.trim().toLowerCase();if(!e.includes
 au.onAuthStateChanged(async u=>{if(!u||started)return;const em=u.email.toLowerCase();let role='owner';
 if(em!=OWNER){try{const d=await db.collection('roles').doc(em).get();role=d.exists?d.data().r:'';HV=d.exists?d.data().h||[]:[]}catch(e){role=''}if(!role){$('#lm').textContent='الحساب ده ملوش صلاحية';au.signOut();return}}
 started=true;WR=role;gate.remove();bar.style.display='flex';if(role=='secretary'){$('#bi').style.display='none';bx.style.display='none';bk.style.display='none'}else{const m=document.createElement('button');m.className='btn s';m.textContent='المستخدمين';m.onclick=users;bar.insertBefore(m,$('#bo'))}DBH=db;UID=u.uid;UN=u.email.split('@')[0];ADM=true;USR=null;LEG={p:[],b:[],t:[]};D={p:[],b:[],y:[],k:[],rl:[],dp:[],ex:[],lg:[],t:[],s:[],st:[],vd:[],wo:[],buf:0,n:1000,rn:0};SH=true;draw();
-for(const c in CL)db.collection(CL[c]).onSnapshot(q=>onSnap(c,q),()=>{MSGB='تعذر تحميل البيانات: تأكد من قواعد Firestore';draw()})})}
+RESUB=()=>{for(const c in CL){if(UNSUB[c]){try{UNSUB[c]()}catch(e){}}
+UNSUB[c]=db.collection(CL[c]).onSnapshot(q=>onSnap(c,q),()=>{MSGB='تعذر تحميل «'+(NM[c]||c)+'» — راجع قواعد Firestore';draw()})}};RESUB()})}
 mig();draw();
 </script>
 </body>
